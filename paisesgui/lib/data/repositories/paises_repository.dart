@@ -18,7 +18,7 @@ class PaisesRepository {
     api = PaisesEjemplo();
   }
 
-  List<Continente> getContinentes() {
+  List<Continente> getContinentesNuevo() {
     // Opción 1: Recorrido clásico de listas y creación de elementos
     /*
     // Definimos una lista de continentes en formato JSON (como los devuelve la API)
@@ -46,7 +46,7 @@ class PaisesRepository {
 
   // TO-DO:
   // Implementar el método getPaises
- List<Pais> getPaises() {
+ List<Pais> getPaisesNuevo() {
     return (api.getPaises()).map((paisJSON) {
       return Pais.fromJSON(paisJSON);
     }).toList();
@@ -54,7 +54,7 @@ class PaisesRepository {
   
   // TO-DO:
   // Implementar el método infoPais
-Pais infoPais() {
+Pais infoPaisNuevo() {
   return Pais.fromJSON(api.infoPais());
 }
 
