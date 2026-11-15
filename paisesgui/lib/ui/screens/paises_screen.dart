@@ -1,85 +1,120 @@
 import 'package:flutter/material.dart';
 import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
+import 'package:paisesgui/ui/screens/infopais_screen.dart';
 
 class PaisesScreen extends StatelessWidget {
-  PaisesScreen();
+  // Recibimos el nombre del continente del que queremos ver los países
+  PaisesScreen({super.key, required this.continente});
 
-  // Referencia al repositorio, de donde obtendremos la lista de continentes
+  final String continente;
+
   final PaisesRepository _repository = PaisesRepository();
-
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-          // Proporciona a _creaLlistaPaises la lista de paises de Europa
-          child:
-              _creaListaPaises(_repository.getPaises())), 
+      // Texto en la AppBar con el continente que estamos mostrando
+      appBar: AppBar(
+        // Flecha de volver automática + título con la tipografía del tema
+        title: Text(
+          "Países de $continente",
+          style: const TextStyle(fontFamily: 'LeckerliOne', fontSize: 22),
+        ),
+      ),
+      body: _creaListaPaises(
+        context,
+        _repository.getPaises(continente),
+      ),
     );
   }
 
-  Widget _creaListaPaises(List<Pais> paises) {
-    // Recibimos la lista de paises
-    
-    // TO-DO
-    // Debemos utilizar un ListView.builder para recorrer la lista de países
-    // y generar un widget personalizado de tipo PaisCard, con la imagen y el nombre.
-   return ListView.builder(
+  Widget _creaListaPaises(BuildContext context, List<Pais> paises) {
+    return ListView.builder(
       itemCount: paises.length,
       itemBuilder: (context, index) {
         final pais = paises[index];
         return PaisCard(
           imagen: pais.imagen ?? "",
           nombre: pais.nombre,
+          // Al pulsar el país navegamos a su pantalla de información
+          onTap: () {
+            Navigator.push<void>(
+              context,
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) =>
+                    InfoPaisScreen(nombrePais: pais.nombre),
+              ),
+            );
+          },
         );
       },
-    );  
+    );
   }
 }
 
 class PaisCard extends StatelessWidget {
-  // Este widget recibirá dos argumentos con nombre para construirse:
-  // la imagen (imagen) y el nombre del país (nombre)
   const PaisCard({
     super.key,
     required this.imagen,
     required this.nombre,
+    required this.onTap,
   });
 
   final String imagen;
   final String nombre;
+  final VoidCallback onTap;
 
- @override
+  @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      elevation: 6,
-      // Recorta la imagen con los bordes redondeados de la tarjeta
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      elevation: 4,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: Stack(
         alignment: Alignment.bottomLeft,
         children: [
-          // Imagen del país descargada de Internet
           Image.network(
             imagen,
-            height: 150,
+            height: 130,
             width: double.infinity,
             fit: BoxFit.cover,
-          ),
-          Positioned(
-            bottom: 30,
-            left: 30,
-              child: Text(
-                nombre,
-                style: Theme.of(context).textTheme.displaySmall,
-                ),
-              ),
-          ],
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return const SizedBox(
+                height: 130,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => const SizedBox(
+              height: 130,
+              child: Center(child: Icon(Icons.broken_image, size: 48)),
             ),
-          ); 
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              nombre,
+              // Nombre pequeño abajo a la izquierda, en blanco y con sombra
+              style: const TextStyle(
+                fontFamily: 'LeckerliOne',
+                fontSize: 18,
+                color: Colors.white,
+                shadows: [Shadow(blurRadius: 4, color: Colors.black87)],
+              ),
+            ),
+          ),
+          // Capa transparente con InkWell por encima de la imagen:
+          // así se ve el efecto de onda y detectamos el toque en toda la tarjeta
+          Positioned.fill(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(onTap: onTap),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
-

@@ -65,8 +65,17 @@ class PaisesRepository {
 
   // TO-DO:
   // Implementar el método infoPais
-  Pais infoPais() {
-    return Pais(nombre: 'Sin implementar');
+  Pais infoPais(String nombre) {
+  // Recorremos todos los continentes y, dentro de cada uno, todos sus países
+  for (Continente continente in getContinentes()) {
+    for (Pais pais in getPaises(continente.nombre)) {
+      if (pais.nombre == nombre) {
+        return pais; // encontrado: devolvemos el Pais completo
+      }
+    }
   }
+  // Si no existe ningún país con ese nombre
+  return Pais(nombre: 'Sin implementar');
+}
 }
 
